@@ -34,6 +34,9 @@ const ALERT_CLASS = { pick: 'alert-success', wait: 'alert-info', none: 'alert-wa
 const FROZEN_TEXT = '2023 年的照片属于冻结的外部测试集，只用于 B3 的一次性评价，不在这里分析。';
 const TOO_LARGE_TEXT = '这张照片太大（超过 6000 万像素），浏览器处理不了。请缩小后再上传。';
 const TABLE_COLUMNS = ['序号', '阶段', '成熟得分', '位置（x1, y1, x2, y2）'];
+// “模型配置”的悬停提示，与桌面版相同
+const MODEL_HELP =
+  '网页打开时默认选中的是权重插值（输入 960，conf 0.80）：项目组基于应用取舍选的演示/研究候选，B3 要求演示时用它，B3 的正式评价结论仍是不采用（固定机位 all 口径召回不如 B_init）。系统的默认基线是原B（conf 0.40，输入 640，自动切片），没有改：相对原B，权重插值固定机位 28 张误报 121→76、2023 外测 2112→1239，旧域 val mAP 0.7004 对 0.7098。B_init（conf 0.55，1280 切片）是 B3 评价用的参考基线。权重、阈值、观察区都来自所选配置，页面上不能改；切换后之前分析的照片会清空。';
 
 const state = {
   models: null,
@@ -162,7 +165,7 @@ function buildModelGroup() {
     input.addEventListener('change', () => {
       if (input.checked) switchModel(m.key);
     });
-    group.append(h('label', { class: 'radio-item' }, input, h('span', { class: 'radio-dot' }), h('span', { text: m.label })));
+    group.append(h('label', { class: 'radio-item', title: MODEL_HELP }, input, h('span', { class: 'radio-dot' }), h('span', { text: m.label })));
   });
 }
 
