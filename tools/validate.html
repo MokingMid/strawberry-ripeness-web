@@ -26,6 +26,13 @@ window.validateInfo = { gpu: gpuAvailable(), isolated: self.crossOriginIsolated,
 window.runValidation = async ({ models, images, backend = 'auto' } = {}) => {
   const specs = await json('../models/models.json');
   const ref = await json('../reference.json');
+  // 2023 年外部测试图的参考答案（tools/make_2023_reference.py 生成，全图口径）：有就合并进来，图片编号不重名
+  const ref2023 = await fetch('../reference_2023.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (ref2023) {
+    if (Object.keys(ref2023.images).some((id) => id in ref.images)) throw new Error('reference_2023.json 里的图片编号与 reference.json 重名');
+    Object.assign(ref.images, ref2023.images);
+    for (const [k, v] of Object.entries(ref2023.results)) ref.results[k] = { ...(ref.results[k] ?? {}), ...v };
+  }
   const useGpu = backend === 'auto' ? gpuAvailable() : backend === 'webgpu';
   const ort = await loadOrt();
   const summary = { backend: useGpu ? 'webgpu' : 'wasm', gpu: gpuAvailable(), isolated: self.crossOriginIsolated, threads: ort.env.wasm.numThreads, results: [], failures: 0, total: 0 };

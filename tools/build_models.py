@@ -31,6 +31,7 @@ OPSET = 17  # onnxruntime-web 的 wasm 和 WebGPU 都稳定支持
 sys.path.insert(0, str(SYSTEM_DIR))
 
 import app_b2 as App  # noqa: E402  WEB_MODELS：网页上的三套模型和显示名，与桌面版保持一致
+from add_2023_area import merge_2023  # noqa: E402
 from b2 import config as C  # noqa: E402
 from b2.runtime import sha256_file  # noqa: E402
 
@@ -190,10 +191,14 @@ def main() -> None:
         "generated": date.today().isoformat(),
         "note": "网页（index.html）用的模型清单，由 tools/build_models.py 生成，不要手改。"
         "推理参数取自 B2 推理系统的注册表 configs/models.json 和它引用的 B1 配置文件，与桌面版网页 app_b2.py 相同；"
-        "权重是 B1 交付的同一份权重导出的 ONNX（fp32，数值不变），source 里记着原权重和配置的指纹。",
+        "权重是 B1 交付的同一份权重导出的 ONNX（fp32，数值不变），source 里记着原权重和配置的指纹。"
+        " 2023 年的外部测试图按全图口径 [0, 0, 4000, 3000] 分析（B3《前端查看2023需求》，2026-12-23），"
+        "观察区对应桌面版注册表里的 *_2023full 配置，来源记在每个模型的 observation_area_2023 里。",
         "first_selected": entries[0]["key"],
         "models": entries,
     }
+    for entry in entries:  # 2023 机位的观察区（与 tools/add_2023_area.py 相同）
+        merge_2023(entry)
     (MODELS_DIR / "models.json").write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"写出 {MODELS_DIR / 'models.json'}")
 

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-23",
-  "note": "网页（index.html）用的模型清单，由 tools/build_models.py 生成，不要手改。推理参数取自 B2 推理系统的注册表 configs/models.json 和它引用的 B1 配置文件，与桌面版网页 app_b2.py 相同；权重是 B1 交付的同一份权重导出的 ONNX（fp32，数值不变），source 里记着原权重和配置的指纹。",
+  "note": "网页（index.html）用的模型清单，由 tools/build_models.py 生成，不要手改。推理参数取自 B2 推理系统的注册表 configs/models.json 和它引用的 B1 配置文件，与桌面版网页 app_b2.py 相同；权重是 B1 交付的同一份权重导出的 ONNX（fp32，数值不变），source 里记着原权重和配置的指纹。 2023 年的外部测试图按全图口径 [0, 0, 4000, 3000] 分析（B3《前端查看2023需求》，2026-12-23），观察区对应桌面版注册表里的 *_2023full 配置，来源记在每个模型的 observation_area_2023 里。",
   "first_selected": "candidate_interpolated_960",
   "models": [
     {
@@ -100,6 +100,24 @@
           0,
           4000,
           1800
+        ],
+        "2023_RGB-1": [
+          0,
+          0,
+          4000,
+          3000
+        ],
+        "2023_RGB-2": [
+          0,
+          0,
+          4000,
+          3000
+        ],
+        "2023_RGB-3": [
+          0,
+          0,
+          4000,
+          3000
         ]
       },
       "color": {
@@ -159,6 +177,31 @@
         "days_green_far": 14,
         "days_green_near": 7,
         "days_turning_near": 2
+      },
+      "observation_area_2023": {
+        "cameras": {
+          "2023_RGB-1": [
+            0,
+            0,
+            4000,
+            3000
+          ],
+          "2023_RGB-2": [
+            0,
+            0,
+            4000,
+            3000
+          ],
+          "2023_RGB-3": [
+            0,
+            0,
+            4000,
+            3000
+          ]
+        },
+        "registry_key": "candidate_interpolated_960_2023full",
+        "version": "external2023_full_image_v1",
+        "source": "B3《最终评分运行请求》（2026-12-22）及其 参考/frozen.json：数据组确认 2023 外部测试为全图口径 0,0,4000,3000（observation_scope=full_image）。权重、推理参数与 candidate_interpolated_960 完全相同，只是观察区不同；B1 的配置文件没有改动。"
       }
     },
     {
@@ -258,6 +301,24 @@
           0,
           4000,
           1800
+        ],
+        "2023_RGB-1": [
+          0,
+          0,
+          4000,
+          3000
+        ],
+        "2023_RGB-2": [
+          0,
+          0,
+          4000,
+          3000
+        ],
+        "2023_RGB-3": [
+          0,
+          0,
+          4000,
+          3000
         ]
       },
       "color": {
@@ -317,6 +378,31 @@
         "days_green_far": 14,
         "days_green_near": 7,
         "days_turning_near": 2
+      },
+      "observation_area_2023": {
+        "cameras": {
+          "2023_RGB-1": [
+            0,
+            0,
+            4000,
+            3000
+          ],
+          "2023_RGB-2": [
+            0,
+            0,
+            4000,
+            3000
+          ],
+          "2023_RGB-3": [
+            0,
+            0,
+            4000,
+            3000
+          ]
+        },
+        "registry_key": null,
+        "version": "external2023_full_image_v1",
+        "source": "注册表里没有 baseline_demo_2023full；观察区取自已登记的 baseline_eval_B_init_2023full、baseline_eval_original_2023full、candidate_interpolated_960_2023full（版本 external2023_full_image_v1）。baseline_demo 的权重和推理参数不变。"
       }
     },
     {
@@ -416,6 +502,24 @@
           0,
           4000,
           1800
+        ],
+        "2023_RGB-1": [
+          0,
+          0,
+          4000,
+          3000
+        ],
+        "2023_RGB-2": [
+          0,
+          0,
+          4000,
+          3000
+        ],
+        "2023_RGB-3": [
+          0,
+          0,
+          4000,
+          3000
         ]
       },
       "color": {
@@ -475,7 +579,33 @@
         "days_green_far": 14,
         "days_green_near": 7,
         "days_turning_near": 2
+      },
+      "observation_area_2023": {
+        "cameras": {
+          "2023_RGB-1": [
+            0,
+            0,
+            4000,
+            3000
+          ],
+          "2023_RGB-2": [
+            0,
+            0,
+            4000,
+            3000
+          ],
+          "2023_RGB-3": [
+            0,
+            0,
+            4000,
+            3000
+          ]
+        },
+        "registry_key": "baseline_eval_B_init_2023full",
+        "version": "external2023_full_image_v1",
+        "source": "B3《最终评分运行请求》（2026-12-22）及其 参考/frozen.json：数据组确认 2023 外部测试为全图口径 0,0,4000,3000。权重、推理参数与 baseline_eval_B_init 完全相同，只是观察区不同；B1 的配置文件没有改动。"
       }
     }
-  ]
+  ],
+  "updated": "2026-12-23"
 }

@@ -2,15 +2,16 @@
 //
 // 与桌面版一样的地方：
 //  - 只提供三套已登记的模型配置（models/models.json 由 B2 推理系统的注册表生成），第一套打开时默认选中；
-//  - 上传的照片按文件夹模式同一套规则处理（文件名里带机位或数据集原图名字的套用该机位的观察区，其余整张分析；
-//    2023 年的冻结外测图不分析）；
+//  - 上传的照片按文件夹模式同一套规则处理（文件名里带机位或数据集原图名字的套用该机位的观察区，其余整张分析）；
+//  - 2023 年的外部测试图也照常分析，不拦截：机位 2023_RGB-1/2/3 用全图口径 [0, 0, 4000, 3000]，与桌面版的 *_2023full
+//    配置相同（B3《前端查看2023需求》，2026-12-23）。桌面版 app_b2.py 目前仍然拦截 2023，这一处两边不同；
 //  - 采摘建议按“成熟果占比”和“成熟果平均成熟得分”两条标准判，两个下限可以在页面上调，拖动后立即重算，不重新推理；
 //  - 分析结果只留在这次浏览会话的内存里：照片在浏览器里分析，不上传，也不写任何文件。
 
 import { csvBytes, fixed, percent0 } from './engine/format.js';
 import { Analyser, ImageError } from './engine/engine.js';
 import * as A from './engine/advice.js';
-import { describeUpload, isFrozenExternal } from './engine/inputs.js';
+import { describeUpload } from './engine/inputs.js';
 import { canvasToJpeg, DecodeError, decodeImage, renderView } from './engine/render.js';
 import { createSession, fetchBytes, gpuAvailable, loadOrt, sha256Hex } from './engine/runtime.js';
 
@@ -31,7 +32,6 @@ const WHOLE_IMAGE_NOTE = '无观察区配置（整图推理）';
 const VIEWS = ['建议采摘', '不建议采摘', '未检出果实'];
 const VIEW_KIND = { 建议采摘: A.PICK, 不建议采摘: A.WAIT, 未检出果实: A.NONE };
 const ALERT_CLASS = { pick: 'alert-success', wait: 'alert-info', none: 'alert-warning' };
-const FROZEN_TEXT = '2023 年的照片属于冻结的外部测试集，只用于 B3 的一次性评价，不在这里分析。';
 const TOO_LARGE_TEXT = '这张照片太大（超过 6000 万像素），浏览器处理不了。请缩小后再上传。';
 const TABLE_COLUMNS = ['序号', '阶段', '成熟得分', '位置（x1, y1, x2, y2）'];
 // “模型配置”的悬停提示，与桌面版相同
@@ -209,10 +209,6 @@ function getAnalyser(key, line) {
 // ---------------------------------------------------------------- 分析一张照片（与 app_b2.analyse 相同）
 async function analyse(bytes, name, cameraId, sourceTime, analyser, progress) {
   const rec = { name, cameraId, sourceTime, ok: false, error: '', notes: [], table: [], jpg: null, jpgFull: null };
-  if (isFrozenExternal(cameraId, sourceTime)) {
-    rec.error = FROZEN_TEXT;
-    return rec;
-  }
   let decoded = null;
   try {
     try {

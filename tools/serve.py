@@ -27,6 +27,8 @@ class Handler(SimpleHTTPRequestHandler):
         rel = path.split("?", 1)[0].split("#", 1)[0].lstrip("/")
         if rel == "reference.json":
             return str(WORK / "reference.json")
+        if rel == "reference_2023.json":
+            return str(WORK / "reference_2023.json")
         if rel.startswith("fixtures/"):
             return str(WORK / "fixtures" / rel[len("fixtures/") :])
         if rel.startswith("raw/"):
