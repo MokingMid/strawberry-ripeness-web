@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大棚监控 · 草莓成熟度照片分析</title>
+<meta name="description" content="上传草莓照片，数出成熟的果实有几颗，并给出是否建议采摘。分析在浏览器里完成，照片不会上传。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <h3 class="side-title">模型配置</h3>
+    <div class="radio-list" id="model-group" role="radiogroup" aria-label="模型配置"></div>
+
+    <div id="sample-section" hidden>
+      <h3 class="side-title">示例照片</h3>
+      <div class="sample-grid" id="samples"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <h1 class="title">草莓成熟度照片分析</h1>
+    <div class="alert alert-info" role="note">结果是模型的判断，供采摘参考，请人工复查后再采摘。没有检出果实的照片，不代表植株上没有成熟果。</div>
+
+    <div class="uploader" id="uploader">
+      <div class="uploader-label">上传照片（可以一次选多张）</div>
+      <label class="dropzone" id="dropzone">
+        <input type="file" id="file-input" accept=".jpg,.jpeg,.png,.bmp,.webp" multiple>
+        <span class="dropzone-icon" aria-hidden="true">⇧</span>
+        <span>把照片拖到这里，或 <strong>点击选择文件</strong></span>
+        <span class="dropzone-sub">JPG、PNG、BMP、WEBP</span>
+      </label>
+    </div>
+
+    <div class="status" id="status" hidden></div>
+
+    <p class="hint" id="empty-hint">上传照片，或在左侧点一张示例照片，结果会显示在这里。</p>
+
+    <section id="results" hidden>
+      <details class="expander" id="criteria" open>
+        <summary>采摘建议的标准（可以调整）</summary>
+        <div class="criteria-body">
+          <div class="slider">
+            <label for="ratio-slider" title="成熟果是阶段为成熟或全熟的果（系统判定的疑似成熟果）。比例 = 成熟果数 ÷ 检出的果总数。默认 0%，即有一颗成熟果就建议采摘。">成熟果占总果的比例不低于</label>
+            <div class="slider-row"><input type="range" id="ratio-slider" min="0" max="100" step="5" value="0"><output id="ratio-value" for="ratio-slider">0%</output></div>
+          </div>
+          <div class="slider">
+            <label for="ripeness-slider" title="成熟果的成熟得分（0–100）的平均值。默认 60，是模型判定“成熟”的起点，所以默认不额外收紧。">成熟果的平均成熟得分不低于</label>
+            <div class="slider-row"><input type="range" id="ripeness-slider" min="0" max="100" step="5" value="60"><output id="ripeness-value" for="ripeness-slider">60</output></div>
+          </div>
+        </div>
+      </details>
+      <p class="caption" id="rule-text"></p>
+
+      <div class="metrics">
+        <div class="metric"><div class="metric-label" title="本次分析的照片数">已分析照片</div><div class="metric-value" id="m-photos"></div></div>
+        <div class="metric"><div class="metric-label" title="各张照片里成熟果的检出次数之和；同一颗果出现在多张照片里会重复计数">成熟果实合计</div><div class="metric-value" id="m-mature"></div></div>
+        <div class="metric"><div class="metric-label" title="按上面的标准判定为建议采摘的照片数">建议采摘的照片</div><div class="metric-value" id="m-pick"></div></div>
+        <div class="metric"><div class="metric-label" title="一张果都没检出的照片数">未检出果实的照片</div><div class="metric-value" id="m-none"></div></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="segmented" id="view-group" role="radiogroup" aria-label="显示哪些照片"></div>
+        <div class="toolbar-actions">
+          <label class="switch" title="固定机位的照片只分析上半部分（观察区）。打开后看整张，观察区用青色线框出。">
+            <input type="checkbox" id="full-view"><span class="switch-track"></span><span>固定机位的照片显示整张图</span>
+          </label>
+          <button type="button" class="btn btn-secondary" id="clear">清空本次分析</button>
+        </div>
+      </div>
+
+      <div id="cards"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

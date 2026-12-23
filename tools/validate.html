@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>浏览器端引擎核对（本机测试用，不发布）</title>
+<style>body{font:14px/1.6 system-ui,sans-serif;margin:24px;white-space:pre-wrap}</style>
+</head>
+<body>
+<div id="log">loading…</div>
+<script type="module">
+// 在真实浏览器里跑网页引擎，与桌面版的参考答案逐果比较（参考答案由 tools/make_reference.py 生成）。
+// 用法：在控制台或自动化脚本里调用 window.runValidation({ models: [...], images: [...], backend: 'auto' | 'wasm' })
+import { compare } from './compare.mjs';
+import { Analyser } from '../assets/engine/engine.js';
+import { decodeImage } from '../assets/engine/render.js';
+import { createSession, fetchBytes, gpuAvailable, loadOrt, sha256Hex } from '../assets/engine/runtime.js';
+
+const log = (text) => { document.getElementById('log').textContent += `\n${text}`; };
+document.getElementById('log').textContent = '';
+
+async function json(url) { return (await fetch(url)).json(); }
+
+window.validateInfo = { gpu: gpuAvailable(), isolated: self.crossOriginIsolated, ua: navigator.userAgent };
+
+/** 逐张跑。返回汇总；每跑完一张会更新 window.validateProgress。 */
+window.runValidation = async ({ models, images, backend = 'auto' } = {}) => {
+  const specs = await json('../models/models.json');
+  const ref = await json('../reference.json');
+  const useGpu = backend === 'auto' ? gpuAvailable() : backend === 'webgpu';
+  const ort = await loadOrt();
+  const summary = { backend: useGpu ? 'webgpu' : 'wasm', gpu: gpuAvailable(), isolated: self.crossOriginIsolated, threads: ort.env.wasm.numThreads, results: [], failures: 0, total: 0 };
+  window.validateProgress = summary;
+  for (const key of models ?? specs.models.map((m) => m.key)) {
+    const spec = specs.models.find((m) => m.key === key);
+    const t0 = performance.now();
+    const bytes = await fetchBytes(`../models/${spec.file}`);
+    const digest = await sha256Hex(bytes);
+    const session = await createSession(ort, bytes, { gpu: useGpu });
+    const analyser = new Analyser(spec, ort, session);
+    log(`[${key}] 模型载入 ${((performance.now() - t0) / 1000).toFixed(1)} 秒，指纹${digest === spec.sha256 ? '一致' : '不一致'}，${summary.backend}`);
+    for (const id of images ?? Object.keys(ref.images)) {
+      const info = ref.images[id];
+      const blob = await (await fetch(`../fixtures/${encodeURIComponent(info.name)}`)).blob();
+      let report;
+      let ms = 0;
+      try {
+        const t1 = performance.now();
+        const img = await decodeImage(blob);
+        const r = await analyser.analyse(img, info.camera_id);
+        ms = performance.now() - t1;
+        img.bitmap.close();
+        report = compare(r, ref.results[key][id]);
+        report.tiles = r.tileCount;
+      } catch (e) {
+        report = { ok: false, text: `出错：${e?.message ?? e}` };
+      }
+      summary.total++;
+      if (!report.ok) summary.failures++;
+      const line = { model: key, id, ms: Math.round(ms), tiles: report.tiles, ok: report.ok, text: report.text };
+      summary.results.push(line);
+      log(`[${key}] ${id}（${(ms / 1000).toFixed(1)} 秒）：${report.text}`);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  }
+  log(summary.failures ? `有 ${summary.failures} 项不一致` : `全部 ${summary.total} 项与桌面版一致`);
+  summary.done = true;
+  return summary;
+};
+log('ready');
+
+/** 浏览器解码与 OpenCV 解码的像素差别（参考用的原始像素是 OpenCV 解出来的）。 */
+window.decodeDiff = async (id) => {
+  const ref = await json('../reference.json');
+  const info = ref.images[id];
+  const blob = await (await fetch(`../fixtures/${encodeURIComponent(info.name)}`)).blob();
+  const img = await decodeImage(blob);
+  const raw = new Uint8Array(await (await fetch(`../raw/${id}.rgb`)).arrayBuffer());
+  const n = Math.min(raw.length, img.data.length);
+  let sum = 0;
+  let max = 0;
+  let diffPixels = 0;
+  for (let i = 0; i < n; i++) {
+    const d = Math.abs(img.data[i] - raw[i]);
+    sum += d;
+    if (d > max) max = d;
+  }
+  for (let p = 0; p < n; p += 3) if (img.data[p] !== raw[p] || img.data[p + 1] !== raw[p + 1] || img.data[p + 2] !== raw[p + 2]) diffPixels++;
+  const out = { id, name: info.name, size: [img.width, img.height], meanAbsDiff: sum / n, maxAbsDiff: max, pixelsDiffering: diffPixels / (n / 3) };
+  img.bitmap.close();
+  return out;
+};
+
+/** 调试：列出一颗果在各个切片里的原始检测（按真实流程分批推理），以及最终结果里与它重叠的果。box 是原图坐标 [x1, y1, x2, y2]。 */
+window.debugDetections = async (key, id, box) => {
+  const { tileCoords } = await import('../assets/engine/detector.js');
+  const specs = await json('../models/models.json');
+  const ref = await json('../reference.json');
+  const spec = specs.models.find((m) => m.key === key);
+  const info = ref.images[id];
+  const blob = await (await fetch(`../fixtures/${encodeURIComponent(info.name)}`)).blob();
+  const img = await decodeImage(blob);
+  const ort = await loadOrt();
+  const session = await createSession(ort, await fetchBytes(`../models/${spec.file}`));
+  const analyser = new Analyser(spec, ort, session);
+  const area = spec.observation_area[info.camera_id] ?? [0, 0, img.width, img.height];
+  const cw = area[2] - area[0];
+  const ch = area[3] - area[1];
+  const crop = new Uint8Array(cw * ch * 3);
+  for (let y = 0; y < ch; y++) {
+    const s = ((y + area[1]) * img.width + area[0]) * 3;
+    crop.set(img.data.subarray(s, s + cw * 3), y * cw * 3);
+  }
+  const coords = tileCoords(ch, cw, spec.merge === 'native_V1' ? spec.tiling_size : spec.imgsz, spec.tile_overlap);
+  const copy = (c) => {
+    const w = c[2] - c[0];
+    const h = c[3] - c[1];
+    const o = new Uint8Array(w * h * 3);
+    for (let y = 0; y < h; y++) {
+      const s = ((c[1] + y) * cw + c[0]) * 3;
+      o.set(crop.subarray(s, s + w * 3), y * w * 3);
+    }
+    return { data: o, width: w, height: h };
+  };
+  const overlap = (a) => {
+    const inter = Math.max(0, Math.min(a[2], box[2]) - Math.max(a[0], box[0])) * Math.max(0, Math.min(a[3], box[3]) - Math.max(a[1], box[1]));
+    const union = (a[2] - a[0]) * (a[3] - a[1]) + (box[2] - box[0]) * (box[3] - box[1]) - inter;
+    return union > 0 ? inter / union : 0;
+  };
+  const dets = [];
+  for (let i = 0; i < coords.length; i += spec.tile_batch) {
+    const group = coords.slice(i, i + spec.tile_batch);
+    if (!group.some((c) => overlap([c[0] + area[0], c[1] + area[1], c[2] + area[0], c[3] + area[1]]) > 0)) continue;
+    const perTile = await analyser.predict(group.map(copy));
+    group.forEach((c, k) => {
+      for (const d of perTile[k]) {
+        const g = d.box.map((v, j) => v + area[j % 2 ? 1 : 0]);
+        if (overlap(g) > 0.3) dets.push({ tile: c, box: g.map((v) => +v.toFixed(1)), conf: +d.conf.toFixed(6), pRipe: +d.pRipe.toFixed(6), cls: d.cls });
+      }
+    });
+  }
+  const r = await analyser.analyse(img, info.camera_id);
+  img.bitmap.close();
+  return {
+    tiles: coords.length,
+    dets,
+    fruits: r.fruits.filter((f) => overlap(f.boxGlobal) > 0.3).map((f) => ({ box: f.boxGlobal.map((v) => +v.toPrecision(9)), redRatio: f.redRatio, conf: +f.detScore.toFixed(6), pRipe: +f.pRipe.toFixed(6), score: +f.score.toFixed(3), stage: f.stage })),
+  };
+};
+</script>
+</body>
+</html>

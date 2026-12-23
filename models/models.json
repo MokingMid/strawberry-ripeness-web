@@ -1,0 +1,481 @@
+{
+  "generated": "2026-12-23",
+  "note": "网页（index.html）用的模型清单，由 tools/build_models.py 生成，不要手改。推理参数取自 B2 推理系统的注册表 configs/models.json 和它引用的 B1 配置文件，与桌面版网页 app_b2.py 相同；权重是 B1 交付的同一份权重导出的 ONNX（fp32，数值不变），source 里记着原权重和配置的指纹。",
+  "first_selected": "candidate_interpolated_960",
+  "models": [
+    {
+      "key": "candidate_interpolated_960",
+      "label": "权重插值·研究候选",
+      "file": "candidate_interpolated_960.onnx",
+      "sha256": "e4d61ee8323b14cc580e8556ebd9b7eec221ad2be7f4663c5181614bf84162a8",
+      "bytes": 37748269,
+      "input": [
+        "batch",
+        3,
+        "height",
+        "width"
+      ],
+      "output": [
+        "batch",
+        "Concatoutput0_dim_1",
+        "anchors"
+      ],
+      "source": {
+        "weight": "candidate.pt",
+        "weight_sha256": "e912eae184a971b4d0583b6823dbe8612b8b6af8da9efbcb59a387e41980e3ac",
+        "model_version": "b1_interpolate025",
+        "config_version": "candidate_960_final_handoff_v1",
+        "config_file": "candidate_960.json",
+        "config_sha256": "7aa7499eb3ebd55a057cb44124e84b2a68f46dadd6b31d518ffe9243b5c388cd"
+      },
+      "export": {
+        "format": "onnx",
+        "opset": 17,
+        "half": false,
+        "dynamic": true,
+        "simplify": false,
+        "nms": false,
+        "device": "cpu"
+      },
+      "check": {
+        "tiles": 6,
+        "input_shapes": [
+          [
+            384,
+            960
+          ],
+          [
+            768,
+            960
+          ],
+          [
+            960,
+            960
+          ]
+        ],
+        "box_max_abs_diff_px": 0.00335693359375,
+        "score_max_abs_diff": 2.205371856689453e-06,
+        "weight_classes": [
+          "ripe",
+          "unripe"
+        ]
+      },
+      "imgsz": 960,
+      "conf": 0.8,
+      "nms_iou": 0.5,
+      "merge_iou": 0.5,
+      "merge": "native_V1",
+      "tile_size": -1,
+      "tile_overlap": 0.2,
+      "tiling_size": 1280,
+      "tile_batch": 1,
+      "per_tile_cap": 100,
+      "global_cap": 100,
+      "min_box": 6,
+      "classes": [
+        "ripe",
+        "unripe"
+      ],
+      "observation_area": {
+        "2024_RGB-1": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-2": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-3": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-4": [
+          0,
+          0,
+          4000,
+          1800
+        ]
+      },
+      "color": {
+        "red_h_max": 14,
+        "red_h_min": 170,
+        "red_s_min": 70,
+        "red_v_min": 40,
+        "deep_red_s_min": 130,
+        "deep_red_v_max": 120,
+        "deep_red_scene_ratio": 0.7,
+        "green_h_min": 25,
+        "green_h_max": 90,
+        "green_s_min": 40,
+        "green_v_min": 40,
+        "pale_s_max": 40,
+        "pale_v_min": 120
+      },
+      "score": {
+        "model_weight": 0.5,
+        "anchors_red": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.05,
+            10.0
+          ],
+          [
+            0.23,
+            60.0
+          ],
+          [
+            0.85,
+            85.0
+          ],
+          [
+            1.0,
+            100.0
+          ]
+        ]
+      },
+      "decision": {
+        "stage_turning": 15.0,
+        "stage_ripe": 60,
+        "stage_full": 91.0,
+        "deep_red_flag": 0.244,
+        "min_pick_per_image": 1,
+        "pick_ratio_batch": 0.1,
+        "urgent_ratio_batch": 0.3,
+        "overripe_high_ratio": 0.1,
+        "overripe_high_min_count": 2,
+        "overripe_mid_full_ratio": 0.4,
+        "low_conf": 0.5,
+        "disagree_red_low": 0.1,
+        "disagree_red_high": 0.35,
+        "days_green_far": 14,
+        "days_green_near": 7,
+        "days_turning_near": 2
+      }
+    },
+    {
+      "key": "baseline_demo",
+      "label": "原B",
+      "file": "baseline_demo.onnx",
+      "sha256": "629ac1ed036d23cd1ab6baf34e1db5c9d597c7070cdb403a63cdd5cbbaad0f4b",
+      "bytes": 37748269,
+      "input": [
+        "batch",
+        3,
+        "height",
+        "width"
+      ],
+      "output": [
+        "batch",
+        "Concatoutput0_dim_1",
+        "anchors"
+      ],
+      "source": {
+        "weight": "best_original_B.pt",
+        "weight_sha256": "3864a3bbcbcff499cfb3c4767f157c9f25130a1da155a800f6666be1af832c67",
+        "model_version": "baseline_demo_original_B_v1",
+        "config_version": "baseline_demo_original_B_v1",
+        "config_file": "baseline_demo_original_B_config.json",
+        "config_sha256": "3a1e9d6e9d63783465180f1f1a3c81cc335819c6fe6ec44e01d2d9f08c186246"
+      },
+      "export": {
+        "format": "onnx",
+        "opset": 17,
+        "half": false,
+        "dynamic": true,
+        "simplify": false,
+        "nms": false,
+        "device": "cpu"
+      },
+      "check": {
+        "tiles": 6,
+        "input_shapes": [
+          [
+            256,
+            640
+          ],
+          [
+            512,
+            640
+          ],
+          [
+            640,
+            640
+          ]
+        ],
+        "box_max_abs_diff_px": 0.000823974609375,
+        "score_max_abs_diff": 1.73225998878479e-07,
+        "weight_classes": [
+          "ripe",
+          "unripe"
+        ]
+      },
+      "imgsz": 640,
+      "conf": 0.4,
+      "nms_iou": 0.5,
+      "merge_iou": 0.5,
+      "merge": "B_internal_tile_merge",
+      "tile_size": 0,
+      "tile_overlap": 0.2,
+      "tiling_size": 0,
+      "tile_batch": 8,
+      "per_tile_cap": 300,
+      "global_cap": 300,
+      "min_box": 6,
+      "classes": [
+        "ripe",
+        "unripe"
+      ],
+      "observation_area": {
+        "2024_RGB-1": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-2": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-3": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-4": [
+          0,
+          0,
+          4000,
+          1800
+        ]
+      },
+      "color": {
+        "red_h_max": 14,
+        "red_h_min": 170,
+        "red_s_min": 70,
+        "red_v_min": 40,
+        "deep_red_s_min": 130,
+        "deep_red_v_max": 120,
+        "deep_red_scene_ratio": 0.7,
+        "green_h_min": 25,
+        "green_h_max": 90,
+        "green_s_min": 40,
+        "green_v_min": 40,
+        "pale_s_max": 40,
+        "pale_v_min": 120
+      },
+      "score": {
+        "model_weight": 0.5,
+        "anchors_red": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.05,
+            10.0
+          ],
+          [
+            0.23,
+            60.0
+          ],
+          [
+            0.85,
+            85.0
+          ],
+          [
+            1.0,
+            100.0
+          ]
+        ]
+      },
+      "decision": {
+        "stage_turning": 15.0,
+        "stage_ripe": 60,
+        "stage_full": 91.0,
+        "deep_red_flag": 0.244,
+        "min_pick_per_image": 1,
+        "pick_ratio_batch": 0.1,
+        "urgent_ratio_batch": 0.3,
+        "overripe_high_ratio": 0.1,
+        "overripe_high_min_count": 2,
+        "overripe_mid_full_ratio": 0.4,
+        "low_conf": 0.5,
+        "disagree_red_low": 0.1,
+        "disagree_red_high": 0.35,
+        "days_green_far": 14,
+        "days_green_near": 7,
+        "days_turning_near": 2
+      }
+    },
+    {
+      "key": "baseline_eval_B_init",
+      "label": "B_init·评价参考基线",
+      "file": "baseline_eval_B_init.onnx",
+      "sha256": "7b2b6ba5c56fb4b4ff9b35c4386e99ba4c90299ea7bcdd6e5e7cbd8bd93b790e",
+      "bytes": 37748328,
+      "input": [
+        "batch",
+        3,
+        "height",
+        "width"
+      ],
+      "output": [
+        "batch",
+        "Concatoutput0_dim_1",
+        "anchors"
+      ],
+      "source": {
+        "weight": "B_init_last.pt",
+        "weight_sha256": "3f625964eb70e22bbf161d1318c48b7a799892c8ac1e1ec3987b28f6bd25d66e",
+        "model_version": "baseline_eval_B_init_v1",
+        "config_version": "baseline_eval_B_init_v1",
+        "config_file": "baseline_eval_B_init_config.json",
+        "config_sha256": "442c340afbb9945903d178a1db5f1e09afcd8eb50a3da492b4bd8829cc59ab05"
+      },
+      "export": {
+        "format": "onnx",
+        "opset": 17,
+        "half": false,
+        "dynamic": true,
+        "simplify": false,
+        "nms": false,
+        "device": "cpu"
+      },
+      "check": {
+        "tiles": 6,
+        "input_shapes": [
+          [
+            256,
+            640
+          ],
+          [
+            512,
+            640
+          ],
+          [
+            640,
+            640
+          ]
+        ],
+        "box_max_abs_diff_px": 0.001800537109375,
+        "score_max_abs_diff": 9.238719940185547e-07,
+        "weight_classes": [
+          "ripe",
+          "unripe"
+        ]
+      },
+      "imgsz": 640,
+      "conf": 0.55,
+      "nms_iou": 0.5,
+      "merge_iou": 0.5,
+      "merge": "native_V1",
+      "tile_size": 1280,
+      "tile_overlap": 0.2,
+      "tiling_size": 1280,
+      "tile_batch": 1,
+      "per_tile_cap": 100,
+      "global_cap": 100,
+      "min_box": 6,
+      "classes": [
+        "ripe",
+        "unripe"
+      ],
+      "observation_area": {
+        "2024_RGB-1": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-2": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-3": [
+          0,
+          0,
+          4000,
+          1800
+        ],
+        "2024_RGB-4": [
+          0,
+          0,
+          4000,
+          1800
+        ]
+      },
+      "color": {
+        "red_h_max": 14,
+        "red_h_min": 170,
+        "red_s_min": 70,
+        "red_v_min": 40,
+        "deep_red_s_min": 130,
+        "deep_red_v_max": 120,
+        "deep_red_scene_ratio": 0.7,
+        "green_h_min": 25,
+        "green_h_max": 90,
+        "green_s_min": 40,
+        "green_v_min": 40,
+        "pale_s_max": 40,
+        "pale_v_min": 120
+      },
+      "score": {
+        "model_weight": 0.5,
+        "anchors_red": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            0.05,
+            10.0
+          ],
+          [
+            0.23,
+            60.0
+          ],
+          [
+            0.85,
+            85.0
+          ],
+          [
+            1.0,
+            100.0
+          ]
+        ]
+      },
+      "decision": {
+        "stage_turning": 15.0,
+        "stage_ripe": 60,
+        "stage_full": 91.0,
+        "deep_red_flag": 0.244,
+        "min_pick_per_image": 1,
+        "pick_ratio_batch": 0.1,
+        "urgent_ratio_batch": 0.3,
+        "overripe_high_ratio": 0.1,
+        "overripe_high_min_count": 2,
+        "overripe_mid_full_ratio": 0.4,
+        "low_conf": 0.5,
+        "disagree_red_low": 0.1,
+        "disagree_red_high": 0.35,
+        "days_green_far": 14,
+        "days_green_near": 7,
+        "days_turning_near": 2
+      }
+    }
+  ]
+}
