@@ -156,7 +156,7 @@ table.fruits th:last-child, table.fruits td:last-child { white-space: normal; mi
 
 /* ---- 窄屏：左侧栏放到上面 ---- */
 @media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: 1fr; align-content: start; }
   .sidebar { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 18px; }
   .radio-list { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 16px; }
   .main { padding: 22px 18px 60px; }
