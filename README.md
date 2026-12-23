@@ -9,7 +9,7 @@
 ## 怎么用
 
 1. 用 Chrome 或 Edge 打开上面的链接（第一次打开要下载模型和运行库，约 50–70 MB，之后浏览器会缓存）。
-2. 把照片拖进去，或点击选择文件，可以一次选多张。
+2. 把照片拖进去，或点击选择文件，可以一次选多张；左侧的“示例照片 1–5”是桌面版同样的 5 张，点一下就能看结果。
 3. 文件名是数据集原图名字的（如 `2024_0419_075516_1748.JPG`）套用该机位的观察区；手机照片等其它名字整张分析；
    2023 年的外部测试图不在这里分析。
 4. 左侧“模型配置”可以换一套模型，换了两套参数不会混在一起：切换后之前分析的照片会清空。
@@ -25,6 +25,7 @@
 | `index.html`、`assets/app.js`、`assets/app.css` | 页面和交互（对应 `app_b2.py`） |
 | `assets/engine/` | 推理引擎：切片、YOLO 前后处理、合成检测结果、颜色特征、成熟得分、采摘建议（对应 `b2/` 各模块） |
 | `assets/cameras.json` | 数据集原图文件名 → 机位（只放文件名，不放照片） |
+| `samples/` | 示例照片 5 张（与桌面版相同）和清单 `samples.json`（机位、拍摄时间、指纹、出处） |
 | `models/` | 三套模型的 ONNX 文件和 `models.json`（参数、指纹、导出和核对记录） |
 | `vendor/` | onnxruntime-web 1.31.1 的运行库（MIT），说明见 `vendor/README.md` |
 | `tools/` | 生成和核对的脚本（见下） |
@@ -32,7 +33,9 @@
 ## 公开的内容
 
 这个仓库是公开的：页面代码、三套模型的权重（ONNX 格式，各约 38 MB）、推理参数和颜色阈值任何人都能下载。
-数据集的照片不在仓库里，`samples/` 文件夹（示例照片）默认没有放。想放的话见下面“添加示例照片”。
+数据集的照片只放了 5 张示例照片（`samples/`，与桌面版页面相同）：它们来自 TU Delft 的公开数据集
+《Extension of "The Growing Strawberries Dataset"》（4TU.ResearchData，DOI 10.4121/73424098-2e29-4cc0-9fb2-86e379c8ced0.v1），
+许可是 CC BY-NC-ND 4.0（署名、非商业、不改动后分发），这里原样使用、没有修改，页面左侧标着出处。其余数据集照片不在仓库里。
 
 ## 模型文件是怎么来的
 
@@ -77,13 +80,17 @@ node tools/validate_node.mjs           # 全部核对
 这台机器上 github.com 的 git 传输有时连不上（2026-12-23 发布时就是）。`git push` 失败时先重试；还不行就用 `tools/publish_api.py push`，
 它通过 GitHub 接口上传（只传改动过的文件），得到的远端提交号与本地相同。登录信息由 Git Credential Manager 提供，脚本不保存也不显示令牌。
 
-## 添加示例照片
+## 示例照片
 
-1. 把照片放进 `samples/`（JPG），文件名用数据集原图的名字，或自己起名。
-2. 新建 `samples/samples.json`，格式：`{"samples": [{"name": "照片文件名", "camera_id": "2024_RGB-1", "source_time": "2024-04-19 07:53:12"}]}`；
-   手机照片 `camera_id` 填 `"未登记机位"`，`source_time` 可省略或填拍摄时间。左侧会出现“示例照片”按钮。
-3. 提交。数据集照片的许可是 CC BY-NC-ND（署名、非商业、不改编），公开之前先确认允许再放，并在页面上注明出处。
+`python -B tools/add_samples.py` 把桌面版页面的示例照片（`app_b2.py` 的 `sample_photos()`，取自 `configs/seen28.csv` 的 5 张冒烟图）
+原样复制到 `samples/`，并写出 `samples/samples.json`（每张的机位、拍摄时间、指纹，以及出处说明）。页面打开时读到这个清单，
+左侧就会出现“示例照片”按钮和出处说明。
+
+换别的照片：把照片放进 `samples/`，在 `samples.json` 的 `samples` 里加一条（`name`、`camera_id`、`source_time`；手机照片
+`camera_id` 填 `"未登记机位"`），并更新 `attribution`。网页是公开的，放之前先确认照片的许可允许公开分发，并写明出处；
+数据集的 gsd 部分是 CC BY-NC-ND 4.0，要求署名、非商业、不改动。不想要示例照片就删掉 `samples/samples.json`。
 
 ## 许可
 
-`vendor/` 里的运行库是 MIT 许可（Microsoft），见 `vendor/LICENSE`。其余代码和模型文件属于本项目组，未声明对外许可。
+`vendor/` 里的运行库是 MIT 许可（Microsoft），见 `vendor/LICENSE`。`samples/` 里的示例照片属于原数据集作者
+（CC BY-NC-ND 4.0），出处见 `samples/samples.json`。其余代码和模型文件属于本项目组，未声明对外许可。

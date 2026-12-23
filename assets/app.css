@@ -52,6 +52,8 @@ body {
 }
 .radio-item input:focus-visible + .radio-dot { outline: 2px solid var(--primary); outline-offset: 2px; }
 .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sample-note { color: var(--text-soft); font-size: 12px; line-height: 1.6; margin: 10px 0 0; overflow-wrap: anywhere; }
+.sample-note a { color: var(--primary); }
 
 /* ---- 按钮 ---- */
 .btn {

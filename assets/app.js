@@ -480,6 +480,7 @@ async function main() {
       grid.append(h('button', { class: 'btn', type: 'button', title: `机位 ${s.camera_id} · ${s.source_time}`, onclick: () => loadSample(s) }, `示例 ${i + 1}`));
     });
     $('sample-section').hidden = false;
+    showAttribution();
   } else {
     $('empty-hint').textContent = '上传照片，结果会显示在这里。'; // 没有放示例照片时，不提左侧的示例
   }
@@ -531,6 +532,25 @@ async function loadSample(s) {
     return;
   }
   await submit(new Uint8Array(await res.arrayBuffer()), s.name, s.camera_id, s.source_time);
+}
+
+/** 示例照片的出处和许可（照片来自公开数据集，要求署名）。说明里的 DOI 链接到数据集页面。 */
+function showAttribution() {
+  const text = state.samples?.attribution;
+  if (!text) return;
+  const note = $('sample-note');
+  const doi = state.samples.source?.doi;
+  const at = doi ? text.indexOf(doi) : -1;
+  if (at < 0) {
+    note.textContent = text;
+  } else {
+    note.replaceChildren(
+      text.slice(0, at),
+      h('a', { href: state.samples.attribution_url ?? `https://doi.org/${doi}`, target: '_blank', rel: 'noopener noreferrer', text: doi }),
+      text.slice(at + doi.length),
+    );
+  }
+  note.hidden = false;
 }
 
 main();
