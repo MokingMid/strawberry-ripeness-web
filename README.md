@@ -74,6 +74,9 @@ node tools/validate_node.mjs           # 全部核对
 改完以后提交到 `main` 分支，GitHub Pages 会在一两分钟内更新（仓库 Settings → Pages → Source 设为 `main` 的根目录）。
 浏览器可能缓存旧的脚本和模型，刷新时按 Ctrl+F5；模型文件变了要同时更新 `models/models.json` 里的指纹。
 
+这台机器上 github.com 的 git 传输有时连不上（2026-12-23 发布时就是）。`git push` 失败时先重试；还不行就用 `tools/publish_api.py push`，
+它通过 GitHub 接口上传（只传改动过的文件），得到的远端提交号与本地相同。登录信息由 Git Credential Manager 提供，脚本不保存也不显示令牌。
+
 ## 添加示例照片
 
 1. 把照片放进 `samples/`（JPG），文件名用数据集原图的名字，或自己起名。
